@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Support Ticket | SupportAI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        }
+        
+        h1 {
+            margin-top: 0;
+            text-align: center;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            font-weight: bold;
+        }
+        
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #1d4ed8;
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        #result {
+            margin-top: 18px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Submit a Support Ticket</h1>
+
+        <p class="subtitle">
+            Tell us about your problem. Our support team will help you.
+        </p>
+
+        <form id="ticketForm">
+
+            <label for="customer_name">Your Name</label>
+            <input type="text" id="customer_name" maxlength="100" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" required>
+
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" maxlength="200" required>
+
+            <label for="description">Describe Your Problem</label>
+            <textarea id="description" maxlength="5000" required></textarea>
+
+            <label for="priority">Priority</label>
+            <select id="priority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+            </select>
+
+            <button type="submit" id="submitButton">
+                Submit Ticket
+            </button>
+
+        </form>
+
+        <div id="result" role="status"></div>
+
+        <a href="/" class="back-link">
+            ← Back to SupportAI Chat
+        </a>
+
+    </div>
+
+    <script>
+        // Get CSRF token from browser cookies
+        function getCookie(name) {
+            let cookieValue = null;
+
+            if (document.cookie && document.cookie !== "") {
+                const cookies = document.cookie.split(";");
+
+                for (let cookie of cookies) {
+                    cookie = cookie.trim();
+
+                    if (cookie.startsWith(name + "=")) {
+                        cookieValue = decodeURIComponent(
+                            cookie.substring(name.length + 1)
+                        );
+                        break;
+                    }
+                }
+            }
+
+            return cookieValue;
+        }
+
+        const ticketForm = document.getElementById("ticketForm");
+        const result = document.getElementById("result");
+        const submitButton = document.getElementById("submitButton");
+
+        ticketForm.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            submitButton.disabled = true;
+            submitButton.textContent = "Submitting...";
+            result.textContent = "";
+
+            const ticketData = {
+                customer_name: document.getElementById("customer_name").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                subject: document.getElementById("subject").value.trim(),
+                description: document.getElementById("description").value.trim(),
+                priority: document.getElementById("priority").value
+            };
+
+            try {
+
+                const response = await fetch("/api/tickets/", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken")
+                    },
+
+                    credentials: "same-origin",
+
+                    body: JSON.stringify(ticketData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        Object.values(data).flat().join(" ")
+                    );
+                }
+
+                result.style.color = "green";
+
+                result.textContent =
+                    "Ticket submitted successfully! Your Ticket ID is #" + data.id;
+
+                ticketForm.reset();
+
+            } catch (error) {
+
+                result.style.color = "red";
+
+                result.textContent =
+                    error.message || "Unable to submit ticket. Please try again.";
+
+            } finally {
+
+                submitButton.disabled = false;
+                submitButton.textContent = "Submit Ticket";
+
+            }
+
+        });
+    </script>
+
+</body>
+
+</html>

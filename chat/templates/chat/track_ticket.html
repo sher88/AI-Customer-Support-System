@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Support Ticket | SupportAI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+        
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, .08);
+        }
+        
+        h1 {
+            text-align: center;
+        }
+        
+        p {
+            text-align: center;
+            color: #64748b;
+        }
+        
+        label {
+            display: block;
+            margin: 18px 0 7px;
+            font-weight: bold;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+        }
+        
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        #result {
+            margin-top: 20px;
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+        
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>Track Your Ticket</h1>
+        <p>Enter your Ticket ID and registered email address.</p>
+
+        <form id="trackForm">
+            <label for="ticket_id">Ticket ID</label>
+            <input type="number" id="ticket_id" min="1" required>
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" required>
+
+            <button type="submit">Track Ticket</button>
+        </form>
+
+        <div id="result" role="status"></div>
+
+        <a href="/" class="back-link">← Back to SupportAI Chat</a>
+
+    </div>
+
+
+
+    <script>
+        const form = document.getElementById("trackForm");
+        const result = document.getElementById("result");
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const id = document.getElementById("ticket_id").value.trim();
+            const email = document.getElementById("email").value.trim();
+
+            if (!id || !email) {
+                result.style.color = "red";
+                result.textContent = "Please enter both Ticket ID and Email.";
+                return;
+            }
+
+            result.style.color = "#0f172a";
+            result.textContent = "Checking ticket...";
+
+            try {
+                const params = new URLSearchParams({
+                    ticket_id: id,
+                    email: email
+                });
+
+                const response = await fetch(
+                    `/api/track-ticket/?${params.toString()}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || "Unable to find ticket.");
+                }
+
+                result.innerHTML = `
+                <hr>
+                <strong>Ticket ID:</strong> #${data.ticket_id}<br>
+                <strong>Subject:</strong> ${escapeHTML(data.subject)}<br>
+                <strong>Status:</strong> ${escapeHTML(data.status)}<br>
+                <strong>Priority:</strong> ${escapeHTML(data.priority)}<br>
+                <strong>Created:</strong> ${escapeHTML(data.created_at)}
+            `;
+
+            } catch (error) {
+                result.style.color = "red";
+                result.textContent = error.message;
+            }
+        });
+
+        function escapeHTML(value) {
+            const div = document.createElement("div");
+            div.textContent = String(value);
+            return div.innerHTML;
+        }
+    </script>
+
+
+
+</body>
+
+</html>

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SupportAI | Customer Support</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background: #f1f5f9;
+            height: 100vh;
+            color: #1e293b;
+        }
+        
+        .app {
+            display: flex;
+            height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #0f172a;
+            color: white;
+            padding: 25px 18px;
+            overflow: auto;
+        }
+        
+        .brand {
+            font-size: 23px;
+            font-weight: bold;
+            margin-bottom: 35px;
+        }
+        
+        .brand span {
+            color: #60a5fa;
+        }
+        
+        .new-chat {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #475569;
+            background: #1e293b;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .new-chat {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #475569;
+            background: #1e293b;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .ticket-link {
+            display: block;
+            width: 100%;
+            margin-top: 10px;
+            text-align: center;
+            text-decoration: none;
+            background: #0f766e;
+            color: white;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+        
+        .ticket-link:hover {
+            background: #115e59;
+        }
+        
+        .sidebar h4 {
+            color: #94a3b8;
+            margin: 30px 0 15px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        
+        .history-item {
+            .history-item {
+                display: block;
+                width: 100%;
+                padding: 12px;
+                margin-bottom: 8px;
+                border: none;
+                border-radius: 7px;
+                background: #1e293b;
+                color: #cbd5e1;
+                font-size: 13px;
+                text-align: left;
+                line-height: 1.5;
+                cursor: pointer;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+        
+        .history-item:hover,
+        .history-item.active {
+            background: #334155;
+            color: white;
+        }
+        
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        
+        .topbar {
+            height: 75px;
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+        
+        .topbar h2 {
+            font-size: 19px;
+        }
+        
+        .status {
+            color: #16a34a;
+            font-size: 13px;
+        }
+        
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+        
+        .welcome {
+            text-align: center;
+            margin: 55px auto 35px;
+            max-width: 550px;
+        }
+        
+        .welcome-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+        
+        .welcome h1 {
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+        
+        .welcome p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+        
+        .message {
+            max-width: 700px;
+            width: fit-content;
+            padding: 14px 18px;
+            margin: 15px auto;
+            border-radius: 12px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        
+        .user {
+            background: #2563eb;
+            color: white;
+            margin-right: max(0px, calc((100% - 700px) / 2));
+            margin-left: auto;
+        }
+        
+        .bot {
+            background: white;
+            border: 1px solid #e2e8f0;
+            margin-left: max(0px, calc((100% - 700px) / 2));
+            margin-right: auto;
+        }
+        
+        .input-area {
+            background: white;
+            padding: 20px 30px;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .input-form {
+            max-width: 750px;
+            margin: auto;
+            display: flex;
+            gap: 12px;
+        }
+        
+        .input-form input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            outline: none;
+            font-size: 14px;
+            min-width: 0;
+        }
+        
+        .input-form input:focus {
+            border-color: #2563eb;
+        }
+        
+        .input-form button {
+            padding: 0 25px;
+            border: none;
+            border-radius: 9px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+        
+        .input-form button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .footer {
+            text-align: center;
+            font-size: 11px;
+            color: #94a3b8;
+            margin-top: 12px;
+        }
+        
+        @media(max-width: 650px) {
+            .sidebar {
+                display: none;
+            }
+            .topbar {
+                padding: 0 16px;
+            }
+            .chat-area {
+                padding: 15px;
+            }
+            .input-area {
+                padding: 15px;
+            }
+            .welcome {
+                margin-top: 35px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <aside class="sidebar">
+            <div class="brand">Support<span>AI</span></div>
+
+            <button class="new-chat" id="newChat">+ New Chat</button>
+
+            <a href="/tickets/" class="new-chat ticket-link">
+    + Submit Support Ticket
+</a>
+            <a href="/track-ticket/" class="new-chat ticket-link">
+    Track Support Ticket
+</a>
+
+            <h4>Recent conversations</h4>
+            <div id="conversationHistory"></div>
+
+            <h4>Recent conversations</h4>
+            <div id="conversationHistory"></div>
+        </aside>
+
+        <main class="main">
+
+            <header class="topbar">
+                <h2>AI Customer Support</h2>
+                <div class="status">● AI Assistant Online</div>
+            </header>
+
+            <section class="chat-area" id="chatMessages">
+
+                <div class="welcome" id="welcome">
+                    <div class="welcome-icon">💬</div>
+                    <h1>How can we help you?</h1>
+                    <p>
+                        Welcome to SupportAI. Ask us about orders, payments, refunds or delivery.
+                    </p>
+                </div>
+
+            </section>
+
+            <footer class="input-area">
+
+                <form class="input-form" id="chatForm">
+                    <input type="text" id="messageInput" placeholder="Type your message here..." autocomplete="off" required>
+                    <button type="submit" id="sendButton">Send</button>
+                </form>
+
+                <div class="footer">
+                    Powered by AI • Please don't share passwords or OTPs.
+                </div>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+    <script>
+        const chatForm = document.getElementById("chatForm");
+        const messageInput = document.getElementById("messageInput");
+        const chatMessages = document.getElementById("chatMessages");
+        const sendButton = document.getElementById("sendButton");
+        const welcome = document.getElementById("welcome");
+        const conversationHistory = document.getElementById("conversationHistory");
+
+        let currentConversationId = null;
+
+        function getCookie(name) {
+            const cookies = document.cookie.split(";");
+
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+
+                if (cookie.startsWith(name + "=")) {
+                    return decodeURIComponent(
+                        cookie.substring(name.length + 1)
+                    );
+                }
+            }
+
+            return null;
+        }
+
+        function addMessage(text, sender) {
+            const message = document.createElement("div");
+            message.className = "message " + sender;
+            message.textContent = text;
+
+            chatMessages.appendChild(message);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            return message;
+        }
+
+        function clearChat() {
+            chatMessages.innerHTML = "";
+            chatMessages.appendChild(welcome);
+            welcome.style.display = "block";
+        }
+
+        async function loadConversations() {
+            try {
+                const response = await fetch("/api/conversations/");
+
+                if (!response.ok) {
+                    throw new Error("Could not load conversations");
+                }
+
+                const conversations = await response.json();
+                conversationHistory.innerHTML = "";
+
+                conversations.forEach(conversation => {
+                    const row = document.createElement("div");
+                    row.className = "history-row";
+
+                    const chatButton = document.createElement("button");
+                    chatButton.className = "history-item";
+                    chatButton.textContent = conversation.title;
+                    chatButton.title = conversation.title;
+
+                    if (conversation.id === currentConversationId) {
+                        chatButton.classList.add("active");
+                    }
+
+                    chatButton.addEventListener("click", () => {
+                        loadConversation(conversation.id);
+                    });
+
+                    const deleteButton = document.createElement("button");
+                    deleteButton.className = "delete-chat";
+                    deleteButton.textContent = "×";
+                    deleteButton.title = "Delete conversation";
+
+                    deleteButton.addEventListener("click", async() => {
+                        const confirmDelete = confirm(
+                            "Are you sure you want to delete this conversation?"
+                        );
+
+                        if (!confirmDelete) return;
+
+                        try {
+                            const deleteResponse = await fetch(
+                                `/api/conversations/${conversation.id}/`, {
+                                    method: "DELETE",
+                                    headers: {
+                                        "X-CSRFToken": getCookie("csrftoken") || ""
+                                    }
+                                }
+                            );
+
+                            if (!deleteResponse.ok) {
+                                throw new Error("Delete failed");
+                            }
+
+                            if (currentConversationId === conversation.id) {
+                                currentConversationId = null;
+                                clearChat();
+                            }
+
+                            await loadConversations();
+
+                        } catch (error) {
+                            console.error(error);
+                            alert("Could not delete this conversation.");
+                        }
+                    });
+
+                    row.appendChild(chatButton);
+                    row.appendChild(deleteButton);
+
+                    conversationHistory.appendChild(row);
+                });
+
+            } catch (error) {
+                console.error("History error:", error);
+            }
+        }
+
+        async function loadConversation(id) {
+            try {
+                const response = await fetch(`/api/conversations/${id}/`);
+
+                if (!response.ok) {
+                    throw new Error("Could not open conversation");
+                }
+
+                const conversation = await response.json();
+
+                currentConversationId = conversation.id;
+
+                clearChat();
+                welcome.style.display = "none";
+
+                conversation.messages.forEach(message => {
+                    addMessage(message.message, "user");
+
+                    if (message.response) {
+                        addMessage(message.response, "bot");
+                    }
+                });
+
+                await loadConversations();
+
+            } catch (error) {
+                console.error("Conversation error:", error);
+                alert("Could not load this conversation.");
+            }
+        }
+
+        chatForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const message = messageInput.value.trim();
+
+            if (!message) return;
+
+            welcome.style.display = "none";
+
+            addMessage(message, "user");
+
+            messageInput.value = "";
+            sendButton.disabled = true;
+
+            const loadingMessage = addMessage("AI is typing...", "bot");
+
+            const requestData = {
+                customer_name: "Website Customer",
+                message: message
+            };
+
+            if (currentConversationId !== null) {
+                requestData.conversation = currentConversationId;
+            }
+
+            try {
+                const response = await fetch("/api/messages/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": getCookie("csrftoken") || ""
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(JSON.stringify(data));
+                }
+
+                loadingMessage.textContent =
+                    data.response || "No response received.";
+
+                if (data.conversation) {
+                    currentConversationId = data.conversation;
+                }
+
+                await loadConversations();
+
+            } catch (error) {
+                loadingMessage.textContent =
+                    "Sorry, something went wrong. Please try again.";
+
+                console.error("Chat error:", error);
+
+            } finally {
+                sendButton.disabled = false;
+                messageInput.focus();
+            }
+        });
+
+        document.getElementById("newChat").addEventListener("click", function() {
+            currentConversationId = null;
+            clearChat();
+            loadConversations();
+            messageInput.focus();
+        });
+
+        loadConversations();
+    </script>
+
+</body>
+
+</html>
